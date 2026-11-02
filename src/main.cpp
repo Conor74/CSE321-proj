@@ -1,18 +1,17 @@
 #include <Arduino.h>
+#include <FreeRTOS.h>
+#include<sonic.h>
 
-// put function declarations here:
-int myFunction(int, int);
-
+Sonic water(47,48);
 void setup() {
+  Serial.begin(115200);
+  pinMode(water.trigPin, OUTPUT);
+  pinMode(water.echoPin, INPUT);
   // put your setup code here, to run once:
-  int result = myFunction(2, 3);
 }
 
 void loop() {
+  Serial.println(water.getReading());
+  Serial.print("cm");
   // put your main code here, to run repeatedly:
-}
-
-// put function definitions here:
-int myFunction(int x, int y) {
-  return x + y;
 }
