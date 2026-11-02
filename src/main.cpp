@@ -1,6 +1,8 @@
 #include <Arduino.h>
 #include <FreeRTOS.h>
-#include<sonic.h>
+#include <sonic.h>
+#include <light.h>
+#include <moisture.h>
 
 Sonic water(47,48);
 void setup() {
