@@ -2,7 +2,8 @@
 #include <FreeRTOS.h>
 #include<sonic.h>
 #include <moisture.h>
-#include <lightsensor.h>
+#include <light.h>
+
 
 Sonic water(47,48);
 void setup() {

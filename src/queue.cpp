@@ -13,6 +13,6 @@ vTaskDelete(NULL);
 void vTrigger(void *pvParameters){
     //triggers said tasks
     //would make a super large priority to give them all
-    xTaskCreate(vTempTask,"TempJob", 2048, NULL, 10, NULL);
+    xTaskCreate(vTempTask,"TempTask", 2048, NULL, 10, NULL);
 }
 
