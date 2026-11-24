@@ -15,7 +15,7 @@ long Sonic::getReading()
     delayMicroseconds(10);
     digitalWrite(trigPin, LOW);
 
-    duration = pulseIn(echoPin, HIGH);
+    duration = pulseIn(echoPin, HIGH, 30000);
 
     cm = (duration / 2) / 29.1;   // Divide by 29.1 or multiply by 0.0343
 

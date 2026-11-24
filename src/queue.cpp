@@ -2,7 +2,6 @@
 #include <FreeRTOS.h>
 #include<sonic.h>
 #include <moisture.h>
-#include <lightsensor.h>
 
 void vTempTask(void *pvParameters){
 //task that would turn light on or pump water
