@@ -5,23 +5,8 @@
 #include <moisture.h>
 #include <light.h>
 #include <temperature.h>
-
-const int light_pin = 1;
-const int pump_pin = 2;
-
-const int trig_pin = 39;
-const int echo_pin = 38;
-
-const int lcd_sda = 6;
-const int lcd_scl = 7;
-
-const int moisture_pin = 8;
-
-const int light_sensor_sda = 12;
-const int light_sensor_scl = 13;
-
-const int temp_sensor_sda = 12;
-const int temp_sensor_scl = 13;
+#include <config.h>
+#include <tasks.h>
 
 Sonic water(trig_pin, echo_pin);
 Moisture soil(moisture_pin);
@@ -48,17 +33,21 @@ void setup() {
     Serial.println("Temp sensor no bueno");
   }
   Serial.print("Setup done");
+  
+
+  xTaskCreate(vSensorTask, "SensorTask", 4096, NULL, 2, NULL);
+
 }
 
 void loop() {
-  // Test light & pump
   /*
+
+  // Test light & pump
   digitalWrite(pump_pin,HIGH);
   digitalWrite(light_pin,HIGH);
   delay(1000);
   digitalWrite(light_pin,LOW);
   delay(1000);
-  */
 
   // Test Ultrasonic sensor
   long distance = water.getReading();
@@ -80,7 +69,7 @@ void loop() {
   
 
   // Test temperature/humdity sensor
-  /*
+  
   Serial.print("Temperature: ");
   Serial.print(tempSensor.getReading());
   Serial.println(" C");
@@ -89,5 +78,6 @@ void loop() {
   Serial.print(tempSensor.getHumidity());
   Serial.println(" %");
   delay(1000);
+
   */
 }
