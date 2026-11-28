@@ -14,3 +14,4 @@ extern QueueHandle_t sensorQueue;
 void vSensorTask(void *pvParameters);
 void vControlTask(void *pvParameters);
 void vPumpTask(void *pvParameters);
+void vLightTask(void *pvParameters);

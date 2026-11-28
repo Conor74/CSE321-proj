@@ -25,3 +25,5 @@ const int water_distance_threshold = 20; // minimum threshold for water, distanc
 const int pump_duration = 2000;
 const int pump_cooldown = 60000;
 const int sensor_interval = 2000;
+const int light_duration = 10000;
+const int light_cooldown = 5000;

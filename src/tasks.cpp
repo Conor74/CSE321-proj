@@ -6,6 +6,7 @@
 #include <moisture.h>
 #include <light.h>
 #include <temperature.h>
+#include <math.h>
 
 extern Sonic water;
 extern Moisture soil;
@@ -15,6 +16,10 @@ extern Temperature tempSensor;
 TaskHandle_t pumpTaskHandle = NULL;
 TickType_t lastWatering = 0;
 bool hasWatered = false;
+
+TaskHandle_t lightTaskHandle = NULL;
+TickType_t lastLighting = 0;
+bool hasLighted = false;
 
 void vSensorTask(void *pvParameters)
 {
@@ -98,6 +103,8 @@ void vControlTask(void *pvParameters)
             if(pumpTaskHandle != NULL && eTaskGetState(pumpTaskHandle) == eSuspended) { // check for completed task, if so delete it
                 vTaskDelete(pumpTaskHandle);
                 pumpTaskHandle = NULL;
+                lastWatering = xTaskGetTickCount();
+
             }
             if (readings.distance <= 0) {
                 Serial.println("Reservior sensor error");
@@ -112,27 +119,37 @@ void vControlTask(void *pvParameters)
             && readings.distance > 0 && readings.distance < water_distance_threshold) { // if meets all conditions: Moisture Below Threshold AND Water Resevior filled
                 if (pumpTaskHandle == NULL) {
                     if (!hasWatered || xTaskGetTickCount() - lastWatering >= pdMS_TO_TICKS(pump_cooldown)) { // And its been long enough since the last watering, or it hasn't been watered yet
-                        if(xTaskCreate(vPumpTask, "PumpTask", 4096, NULL, 4, &pumpTaskHandle)) { // create the pump task
+                        if(xTaskCreate(vPumpTask, "PumpTask", 4096, NULL, 4, &pumpTaskHandle) == pdPASS) { // create the pump task
                             Serial.println("Watering needed");
-                            lastWatering = xTaskGetTickCount();
                             hasWatered = true;
                         }
                     }
                 }
             }
 
+            if (lightTaskHandle != NULL && eTaskGetState(lightTaskHandle) == eSuspended)
+            {
+                vTaskDelete(lightTaskHandle);
+                lightTaskHandle = NULL;
+                lastLighting = xTaskGetTickCount();
+            }
 
-
-            if(readings.lux < 0) {
+            if (readings.lux < 0 || !isfinite(readings.lux)) {
                 Serial.println("Light sensor error");
             }
-            else if(readings.lux < light_threshold) {
-                Serial.println("Grow Light Needed");
+            else if (readings.lux < light_threshold) {
+                if(!hasLighted || xTaskGetTickCount() - lastLighting >= pdMS_TO_TICKS(light_cooldown)) {
+                    if(lightTaskHandle == NULL) {
+                        if(xTaskCreate(vLightTask, "LightTask", 4096, NULL, 4, &lightTaskHandle) == pdPASS) {
+                            Serial.println("Grow Light Needed");
+                            hasLighted = true;
+                        }
+                    }
+                }
             }
             else {
-                Serial.println("Light level good");
+                Serial.println("Light Level Good");
             }
-
         }
     }
 }
@@ -147,6 +164,19 @@ void vPumpTask(void *pvParameters)
 
     // digitalWrite(pump_pin, LOW); TODO: Enable once water % is calibrated
     Serial.println("Pump OFF");
+
+    vTaskSuspend(NULL);
+}
+
+void vLightTask(void *pvParameters)
+{
+    Serial.println("Grow Light ON");
+    digitalWrite(light_pin, HIGH);
+
+    vTaskDelay(pdMS_TO_TICKS(light_duration));
+
+    digitalWrite(light_pin, LOW);
+    Serial.println("Grow Light OFF");
 
     vTaskSuspend(NULL);
 }
