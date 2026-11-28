@@ -12,6 +12,10 @@ extern Moisture soil;
 extern Light lightSensor;
 extern Temperature tempSensor;
 
+TaskHandle_t pumpTaskHandle = NULL;
+TickType_t lastWatering = 0;
+bool hasWatered = false;
+
 void vSensorTask(void *pvParameters)
 {
     SensorData readings;
@@ -19,11 +23,12 @@ void vSensorTask(void *pvParameters)
     while (1)
     {
         readings.distance = water.getReading();
-        readings.moisture = soil.getReading();
+        readings.moisture = soil.getReading(); // TODO: CHANGE TO getPercentage once sensor is confirmed to work & callibrated
         readings.lux = lightSensor.getReading();
         readings.temperature = tempSensor.getReading();
         readings.humidity = tempSensor.getHumidity();
 
+        /*
         Serial.println("---Sensor Task Print---");
         
         // Ultrasonic sensor
@@ -51,12 +56,13 @@ void vSensorTask(void *pvParameters)
         Serial.println(" %");
 
         Serial.println("----------------");
+        */
 
         xQueueOverwrite(sensorQueue, &readings);
 
         Serial.println("Sensor data sent to queue");
         
-        vTaskDelay(pdMS_TO_TICKS(2000));
+        vTaskDelay(pdMS_TO_TICKS(sensor_interval));
     }
 }
 
@@ -84,6 +90,63 @@ void vControlTask(void *pvParameters)
 
             Serial.print("Humidity: ");
             Serial.println(readings.humidity);
+
+            Serial.println("----------------");
+
+
+
+            if(pumpTaskHandle != NULL && eTaskGetState(pumpTaskHandle) == eSuspended) { // check for completed task, if so delete it
+                vTaskDelete(pumpTaskHandle);
+                pumpTaskHandle = NULL;
+            }
+            if (readings.distance <= 0) {
+                Serial.println("Reservior sensor error");
+            }
+            else if (readings.distance >= water_distance_threshold) {
+                Serial.println("Need to fill reservoir");
+            }
+            else {
+                Serial.println("Resevior good");
+            }
+            if(readings.moisture >= 0 && readings.moisture < moisture_threshold 
+            && readings.distance > 0 && readings.distance < water_distance_threshold) { // if meets all conditions: Moisture Below Threshold AND Water Resevior filled
+                if (pumpTaskHandle == NULL) {
+                    if (!hasWatered || xTaskGetTickCount() - lastWatering >= pdMS_TO_TICKS(pump_cooldown)) { // And its been long enough since the last watering, or it hasn't been watered yet
+                        if(xTaskCreate(vPumpTask, "PumpTask", 4096, NULL, 4, &pumpTaskHandle)) { // create the pump task
+                            Serial.println("Watering needed");
+                            lastWatering = xTaskGetTickCount();
+                            hasWatered = true;
+                        }
+                    }
+                }
+            }
+
+
+
+            if(readings.lux < 0) {
+                Serial.println("Light sensor error");
+            }
+            else if(readings.lux < light_threshold) {
+                Serial.println("Grow Light Needed");
+            }
+            else {
+                Serial.println("Light level good");
+            }
+
         }
     }
+}
+
+
+void vPumpTask(void *pvParameters)
+{
+    Serial.println("Pump ON");
+    // digitalWrite(pump_pin, HIGH); TODO: Enable once water % is calibrated
+
+    vTaskDelay(pdMS_TO_TICKS(pump_duration));
+
+    // digitalWrite(pump_pin, LOW); TODO: Enable once water % is calibrated
+    Serial.println("Pump OFF");
+
+    vTaskSuspend(NULL);
 }

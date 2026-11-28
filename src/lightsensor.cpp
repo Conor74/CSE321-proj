@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <BH1750.h>
-#include "light.h"
+#include <light.h>
 
 Light::Light()
 {

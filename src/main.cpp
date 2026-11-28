@@ -13,6 +13,8 @@ Moisture soil(moisture_pin);
 Light lightSensor;
 Temperature tempSensor;
 
+QueueHandle_t sensorQueue;
+
 void setup() {
   Serial.begin(9600);
   pinMode(water.trigPin, OUTPUT);
@@ -36,7 +38,6 @@ void setup() {
   
 
   xTaskCreate(vSensorTask, "SensorTask", 4096, NULL, 2, NULL);
-  QueueHandle_t sensorQueue;
   sensorQueue = xQueueCreate(1, sizeof(SensorData));
   if (sensorQueue == NULL)
   {
