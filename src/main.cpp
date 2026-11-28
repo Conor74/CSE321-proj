@@ -36,6 +36,15 @@ void setup() {
   
 
   xTaskCreate(vSensorTask, "SensorTask", 4096, NULL, 2, NULL);
+  QueueHandle_t sensorQueue;
+  sensorQueue = xQueueCreate(1, sizeof(SensorData));
+  if (sensorQueue == NULL)
+  {
+    Serial.println("Queue creation failed");
+    return;
+  }
+  
+  xTaskCreate(vControlTask, "ControlTask", 4096, NULL, 3, NULL);
 
 }
 

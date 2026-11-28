@@ -1,1 +1,15 @@
+#include <FreeRTOS.h>
+#include <FreeRTOS/queue.h>
+
+struct SensorData {
+    long distance;
+    int moisture;
+    float lux;
+    float temperature;
+    float humidity;
+};
+
+extern QueueHandle_t sensorQueue;
+
 void vSensorTask(void *pvParameters);
+void vControlTask(void *pvParameters);
