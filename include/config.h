@@ -2,8 +2,8 @@
 const int light_pin = 1;
 const int pump_pin = 2;
 
-const int trig_pin = 39;
-const int echo_pin = 38;
+const int trig_pin = 9;
+const int echo_pin = 10;
 
 const int lcd_sda = 6;
 const int lcd_scl = 7;
@@ -27,3 +27,4 @@ const int pump_cooldown = 60000;
 const int sensor_interval = 2000;
 const int light_duration = 10000;
 const int light_cooldown = 5000;
+const int display_time = 15000;

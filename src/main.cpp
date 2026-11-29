@@ -6,6 +6,7 @@
 #include <light.h>
 #include <temperature.h>
 #include <config.h>
+#include <display.h>
 #include <tasks.h>
 
 Sonic water(trig_pin, echo_pin);
@@ -14,6 +15,7 @@ Light lightSensor;
 Temperature tempSensor;
 
 QueueHandle_t sensorQueue;
+SemaphoreHandle_t busMutex=xSemaphoreCreateMutex();
 
 void setup() {
   Serial.begin(9600);
@@ -22,6 +24,9 @@ void setup() {
   pinMode(pump_pin, OUTPUT);
   pinMode(light_pin,OUTPUT);
   pinMode(moisture_pin, INPUT);
+
+  Wire1.begin(lcd_sda, lcd_scl);
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
 
   Wire.begin(light_sensor_sda, light_sensor_scl); //same as temp sensor
   if(lightSensor.begin()) {
@@ -46,6 +51,8 @@ void setup() {
   }
   
   xTaskCreate(vControlTask, "ControlTask", 4096, NULL, 3, NULL);
+
+  xTaskCreate(vDisplayTask, "DisplayTask", 4096, NULL, 1, NULL);
 
 }
 

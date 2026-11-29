@@ -2,6 +2,7 @@
 #include <Wire.h>
 #include <BH1750.h>
 #include <light.h>
+#include <tasks.h>
 
 Light::Light()
 {
@@ -14,5 +15,12 @@ bool Light::begin()
 
 float Light::getReading()
 {
-    return sensor.readLightLevel();
+    if(xSemaphoreTake(busMutex,portMAX_DELAY)){
+       float temp = sensor.readLightLevel();
+       xSemaphoreGive(busMutex);
+       return temp;
+    }
+    else {
+        return readings.lux;
+    }
 }

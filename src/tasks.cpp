@@ -7,6 +7,7 @@
 #include <light.h>
 #include <temperature.h>
 #include <math.h>
+#include <display.h>
 
 extern Sonic water;
 extern Moisture soil;
@@ -20,10 +21,10 @@ bool hasWatered = false;
 TaskHandle_t lightTaskHandle = NULL;
 TickType_t lastLighting = 0;
 bool hasLighted = false;
+SensorData readings;
 
 void vSensorTask(void *pvParameters)
 {
-    SensorData readings;
 
     while (1)
     {
@@ -73,7 +74,6 @@ void vSensorTask(void *pvParameters)
 
 void vControlTask(void *pvParameters)
 {
-    SensorData readings;
 
     while (1)
     {
@@ -179,4 +179,19 @@ void vLightTask(void *pvParameters)
     Serial.println("Grow Light OFF");
 
     vTaskSuspend(NULL);
+}
+
+void vDisplayTask(void *pvParameters){
+int buf = sizeof(SensorData);
+char words[buf+256];
+while(1){
+    snprintf(words,sizeof(words),
+    "Temp:%.1f Moist:%d Lux:%.0f Depth:%.1f", 
+    readings.temperature,
+    readings.moisture,
+    readings.lux,
+    readings.distance);
+    produceScrollText(words);
+    vTaskDelay(display_time);
+    }
 }
