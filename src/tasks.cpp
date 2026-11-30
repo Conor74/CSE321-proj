@@ -17,11 +17,13 @@ extern Temperature tempSensor;
 TaskHandle_t pumpTaskHandle = NULL;
 TickType_t lastWatering = 0;
 bool hasWatered = false;
+volatile bool blocklow = false;
 
 TaskHandle_t lightTaskHandle = NULL;
 TickType_t lastLighting = 0;
 bool hasLighted = false;
 SensorData readings;
+TaskHandle_t displayHandle = NULL;
 
 void vSensorTask(void *pvParameters)
 {
@@ -111,9 +113,19 @@ void vControlTask(void *pvParameters)
             }
             else if (readings.distance >= water_distance_threshold) {
                 Serial.println("Need to fill reservoir");
+                if(displayHandle==NULL){
+                    blocklow=true;
+                    xTaskCreate(vFillMessageTask, "FillMessageTask", 4096, NULL, 4, &displayHandle);
+                }
             }
             else {
                 Serial.println("Resevior good");
+                if(displayHandle!=NULL){
+                    vTaskDelete(displayHandle);
+                    displayHandle=NULL;
+                    blocklow=false;
+                }
+
             }
             if(readings.moisture >= 0 && readings.moisture < moisture_threshold 
             && readings.distance > 0 && readings.distance < water_distance_threshold) { // if meets all conditions: Moisture Below Threshold AND Water Resevior filled
@@ -185,13 +197,25 @@ void vDisplayTask(void *pvParameters){
 int buf = sizeof(SensorData);
 char words[buf+256];
 while(1){
-    snprintf(words,sizeof(words),
-    "Temp:%.1f Moist:%d Lux:%.0f Depth:%.1f", 
-    readings.temperature,
-    readings.moisture,
-    readings.lux,
-    readings.distance);
-    produceScrollText(words);
-    vTaskDelay(display_time);
+    if(blocklow==false){
+        snprintf(words,sizeof(words),
+        "Temp:%.1f Moist:%d Lux:%.0f Depth:%.1f", 
+        readings.temperature,     
+        readings.moisture,
+        readings.lux,
+        readings.distance);
+        produceScrollText(words);
+    }
+    vTaskDelay(pdMS_TO_TICKS(display_time));
+    }
+}
+
+void vFillMessageTask(void *pvParamaters){
+    int buf = 64;
+    char words[buf];
+    while(1){
+        snprintf(words,sizeof(words),"Fill Reservior");
+        produceScrollText(words);
+        vTaskDelay(pdMS_TO_TICKS(display_time));
     }
 }
