@@ -31,7 +31,7 @@ void vSensorTask(void *pvParameters)
     while (1)
     {
         readings.distance = water.getReading();
-        readings.moisture = soil.getReading(); // TODO: CHANGE TO getPercentage once sensor is confirmed to work & callibrated
+        readings.moisture = soil.getReading();
         readings.lux = lightSensor.getReading();
         readings.temperature = tempSensor.getReading();
         readings.humidity = tempSensor.getHumidity();
@@ -170,11 +170,11 @@ void vControlTask(void *pvParameters)
 void vPumpTask(void *pvParameters)
 {
     Serial.println("Pump ON");
-    // digitalWrite(pump_pin, HIGH); TODO: Enable once water % is calibrated
+    digitalWrite(pump_pin, HIGH);
 
     vTaskDelay(pdMS_TO_TICKS(pump_duration));
 
-    // digitalWrite(pump_pin, LOW); TODO: Enable once water % is calibrated
+    digitalWrite(pump_pin, LOW);
     Serial.println("Pump OFF");
 
     vTaskSuspend(NULL);
