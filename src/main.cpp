@@ -49,7 +49,6 @@ void setup() {
     Serial.println("Queue creation failed");
     return;
   }
-  
   xTaskCreate(vControlTask, "ControlTask", 4096, NULL, 3, NULL);
 
   xTaskCreate(vDisplayTask, "DisplayTask", 4096, NULL, 1, NULL);

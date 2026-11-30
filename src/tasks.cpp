@@ -36,36 +36,6 @@ void vSensorTask(void *pvParameters)
         readings.temperature = tempSensor.getReading();
         readings.humidity = tempSensor.getHumidity();
 
-        /*
-        Serial.println("---Sensor Task Print---");
-        
-        // Ultrasonic sensor
-        Serial.print("Distance: ");
-        Serial.print(readings.distance);
-        Serial.println(" cm");
-
-        // Soil moisture sensor
-        Serial.print("Moisture: ");
-        Serial.println(readings.moisture);
-
-        // Light sensor
-        Serial.print("Light: ");
-        Serial.print(readings.lux);
-        Serial.println(" lux");
-
-        // Temperature sensor
-        Serial.print("Temperature: ");
-        Serial.print(readings.temperature);
-        Serial.println(" C");
-
-        // Humidity
-        Serial.print("Humidity: ");
-        Serial.print(readings.humidity);
-        Serial.println(" %");
-
-        Serial.println("----------------");
-        */
-
         xQueueOverwrite(sensorQueue, &readings);
 
         Serial.println("Sensor data sent to queue");
@@ -81,7 +51,7 @@ void vControlTask(void *pvParameters)
     {
         if (xQueueReceive(sensorQueue, &readings, portMAX_DELAY) == pdTRUE)
         {
-            Serial.println("---Control Task---");
+            /*Serial.println("---Control Task---");
 
             Serial.print("Distance: ");
             Serial.println(readings.distance);
@@ -101,7 +71,7 @@ void vControlTask(void *pvParameters)
             Serial.println("----------------");
 
 
-
+            */
             if(pumpTaskHandle != NULL && eTaskGetState(pumpTaskHandle) == eSuspended) { // check for completed task, if so delete it
                 vTaskDelete(pumpTaskHandle);
                 pumpTaskHandle = NULL;
@@ -147,20 +117,20 @@ void vControlTask(void *pvParameters)
             }
 
             if (readings.lux < 0 || !isfinite(readings.lux)) {
-                Serial.println("Light sensor error");
+                //Serial.println("Light sensor error");
             }
             else if (readings.lux < light_threshold) {
                 if(!hasLighted || xTaskGetTickCount() - lastLighting >= pdMS_TO_TICKS(light_cooldown)) {
                     if(lightTaskHandle == NULL) {
                         if(xTaskCreate(vLightTask, "LightTask", 4096, NULL, 4, &lightTaskHandle) == pdPASS) {
-                            Serial.println("Grow Light Needed");
+                            //Serial.println("Grow Light Needed");
                             hasLighted = true;
                         }
                     }
                 }
             }
             else {
-                Serial.println("Light Level Good");
+                //Serial.println("Light Level Good");
             }
         }
     }
@@ -169,26 +139,26 @@ void vControlTask(void *pvParameters)
 
 void vPumpTask(void *pvParameters)
 {
-    Serial.println("Pump ON");
+    //Serial.println("Pump ON");
     digitalWrite(pump_pin, HIGH);
 
     vTaskDelay(pdMS_TO_TICKS(pump_duration));
 
     digitalWrite(pump_pin, LOW);
-    Serial.println("Pump OFF");
+    //Serial.println("Pump OFF");
 
     vTaskSuspend(NULL);
 }
 
 void vLightTask(void *pvParameters)
 {
-    Serial.println("Grow Light ON");
+    //Serial.println("Grow Light ON");
     digitalWrite(light_pin, HIGH);
 
     vTaskDelay(pdMS_TO_TICKS(light_duration));
 
     digitalWrite(light_pin, LOW);
-    Serial.println("Grow Light OFF");
+    //Serial.println("Grow Light OFF");
 
     vTaskSuspend(NULL);
 }
