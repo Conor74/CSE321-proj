@@ -51,7 +51,7 @@ void vControlTask(void *pvParameters)
     {
         if (xQueueReceive(sensorQueue, &readings, portMAX_DELAY) == pdTRUE)
         {
-            /*Serial.println("---Control Task---");
+            Serial.println("---Control Task---");
 
             Serial.print("Distance: ");
             Serial.println(readings.distance);
@@ -71,7 +71,7 @@ void vControlTask(void *pvParameters)
             Serial.println("----------------");
 
 
-            */
+            
             if(pumpTaskHandle != NULL && eTaskGetState(pumpTaskHandle) == eSuspended) { // check for completed task, if so delete it
                 vTaskDelete(pumpTaskHandle);
                 pumpTaskHandle = NULL;
@@ -97,7 +97,7 @@ void vControlTask(void *pvParameters)
                 }
 
             }
-            if(readings.moisture >= 0 && readings.moisture < moisture_threshold 
+            if(readings.moisture >= 0 && readings.moisture > moisture_threshold 
             && readings.distance > 0 && readings.distance < water_distance_threshold) { // if meets all conditions: Moisture Below Threshold AND Water Resevior filled
                 if (pumpTaskHandle == NULL) {
                     if (!hasWatered || xTaskGetTickCount() - lastWatering >= pdMS_TO_TICKS(pump_cooldown)) { // And its been long enough since the last watering, or it hasn't been watered yet
@@ -117,20 +117,20 @@ void vControlTask(void *pvParameters)
             }
 
             if (readings.lux < 0 || !isfinite(readings.lux)) {
-                //Serial.println("Light sensor error");
+                Serial.println("Light sensor error");
             }
             else if (readings.lux < light_threshold) {
                 if(!hasLighted || xTaskGetTickCount() - lastLighting >= pdMS_TO_TICKS(light_cooldown)) {
                     if(lightTaskHandle == NULL) {
                         if(xTaskCreate(vLightTask, "LightTask", 4096, NULL, 4, &lightTaskHandle) == pdPASS) {
-                            //Serial.println("Grow Light Needed");
+                            Serial.println("Grow Light Needed");
                             hasLighted = true;
                         }
                     }
                 }
             }
             else {
-                //Serial.println("Light Level Good");
+                Serial.println("Light Level Good");
             }
         }
     }
@@ -169,12 +169,12 @@ char words[buf+256];
 while(1){
     if(blocklow==false){
         snprintf(words,sizeof(words),
-        "Temp:%.1f Moist:%d Lux:%.0f Depth:%.1f", 
+        "Temp:%.1f Moist:%d Lux:%.0f Depth:%ld", 
         readings.temperature,     
         readings.moisture,
         readings.lux,
         readings.distance);
-        produceScrollText(words);
+        produceText(words);
     }
     vTaskDelay(pdMS_TO_TICKS(display_time));
     }
@@ -185,7 +185,7 @@ void vFillMessageTask(void *pvParamaters){
     char words[buf];
     while(1){
         snprintf(words,sizeof(words),"Fill Reservior");
-        produceScrollText(words);
+        produceText(words);
         vTaskDelay(pdMS_TO_TICKS(display_time));
     }
 }

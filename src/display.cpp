@@ -6,7 +6,7 @@ int oledW = 128;
 int oledH = 32; 
 
 Adafruit_SSD1306 display(oledW, oledH, &Wire1, -1);
-void produceScrollText(char* say) {
+void produceText(char* say) {
   display.clearDisplay();
   display.setTextSize(1);
   display.setTextColor(SSD1306_WHITE);

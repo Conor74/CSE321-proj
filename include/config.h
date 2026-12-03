@@ -22,9 +22,9 @@ const int light_threshold = 300; // minimum birghtness to turn on light, lux
 const int water_distance_threshold = 27; // minimum threshold for water, distance cm
 
 // Timing (ms) (TODO: TEST)
-const int pump_duration = 10000;
+const int pump_duration = 15000;
 const int pump_cooldown = 60000;
 const int sensor_interval = 2000;
-const int light_duration = 10000;
-const int light_cooldown = 5000;
+const int light_duration = 30000;
+const int light_cooldown = 10000;
 const int display_time = 15000;

@@ -5,4 +5,4 @@
 extern int oledW;
 extern int oledH;
 
-void produceScrollText(char* say);
+void produceText(char* say);
